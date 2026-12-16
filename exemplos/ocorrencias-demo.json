@@ -1,0 +1,56 @@
+{
+  "video": "saida/demo/cena-sintetica.mp4",
+  "quadros": 340,
+  "fps": 15.0,
+  "gerado": "2026-12-16 20:36",
+  "contagem": {
+    "entrada": 3,
+    "parado": 1,
+    "area_proibida": 1,
+    "saida": 1
+  },
+  "ocorrencias": [
+    {
+      "regra": "entrada",
+      "objeto": 1,
+      "quadro": 36,
+      "detalhe": "portao",
+      "segundo": 2.4
+    },
+    {
+      "regra": "entrada",
+      "objeto": 2,
+      "quadro": 78,
+      "detalhe": "portao",
+      "segundo": 5.2
+    },
+    {
+      "regra": "entrada",
+      "objeto": 4,
+      "quadro": 162,
+      "detalhe": "portao",
+      "segundo": 10.8
+    },
+    {
+      "regra": "parado",
+      "objeto": 3,
+      "quadro": 165,
+      "detalhe": "passagem",
+      "segundo": 11.0
+    },
+    {
+      "regra": "area_proibida",
+      "objeto": 4,
+      "quadro": 213,
+      "detalhe": "sob a grua",
+      "segundo": 14.2
+    },
+    {
+      "regra": "saida",
+      "objeto": 5,
+      "quadro": 277,
+      "detalhe": "portao",
+      "segundo": 18.5
+    }
+  ]
+}

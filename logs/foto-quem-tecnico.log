@@ -1,0 +1,788 @@
+Reading prompt from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /home/nmaldaner/projetos/monitor-de-obra
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28138-c62c-7662-9c34-a02933f2a098
+--------
+user
+Use a ferramenta image_gen para criar UMA imagem e salve exatamente em guia/assets/quem-tecnico.png (PNG, proporção 3:2, paisagem).
+Cena: jovem técnico em informática de uns 28 anos instalando uma câmera de segurança num poste de obra, escada atrás desfocada.
+Estilo (regra V20 do kit inema-design): retrato fotográfico realista de gente comum, natural, como foto de câmera com lente 85mm. Rosto grande no quadro, da cabeça ao peito, cabeça levemente inclinada, olhar na câmera (salvo se a cena disser outra coisa). Pele com textura visível (poros, sardas, linhas de expressão), nunca lisa de plástico. Luz suave de janela no rosto, tom de pele natural. Fundo neutro (cinza, bege, madeira, planta) bem desfocado; o elemento de tecnologia da cena aparece desfocado atrás, discreto. Roupa lisa, sem estampa nem logo. Proibido: luz azul, ciano ou neon no rosto ou no cabelo, contorno de luz colorida, holograma, cara de pôster de filme, filtro de beleza, banho âmbar ou sépia. Rosto original, que não seja de pessoa conhecida.
+SEM NENHUM TEXTO, letra, número, logotipo ou marca d'água na imagem (serve para 3 idiomas). Pessoas adultas comuns e brasileiras, diversas, roupas atuais.
+Não escreva nenhum outro arquivo. No fim, responda só OK.
+2026-12-16T23:38:33.056549Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.magnific.com/.well-known/oauth-protected-resource\", scope=\"openid profile email mcp:custom-audience\"" })
+2026-12-16T23:38:33.056672Z  WARN codex_mcp_startup: MCP server unavailable server_name="magnific" reason="authentication required; sign in to the MCP server"
+2026-12-16T23:38:33.256294Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://ai.metricool.com/.well-known/oauth-protected-resource\"" })
+2026-12-16T23:38:33.256419Z  WARN codex_mcp_startup: MCP server unavailable server_name="metricool" reason="authentication required; sign in to the MCP server"
+hook: SessionStart
+hook: SessionStart Completed
+codex
+Vou conferir as regras locais, usar a skill imagegen para gerar uma única foto e verificar o formato PNG e a proporção 3:2 no caminho pedido.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'pwd; cat ~/.claude/CLAUDE.md; for f in AGENTS.md CLAUDE.md context/overview.md context/current-state.md tasks/current.md handoffs/latest.md; do if test -f "$f"; then cat "$f"; fi; done; d=~/.claude/projects/${PWD//'"\\//-}/memory; test -f \""'$d/MEMORY.md" || d=~/.claude/projects/-home-nmaldaner-projetos-wifi/memory; echo "$d"; cat "$d/MEMORY.md"' in /home/nmaldaner/projetos/monitor-de-obra
+ succeeded in 0ms:
+/home/nmaldaner/projetos/monitor-de-obra
+# Regras globais de colaboração (todos os projetos)
+
+Detalhes raros (Magnific, Kling, Higgsfield, multilíngue, yt-pubx, execução longa, versões de curso, três visões): `~/.claude/runbooks/claude-md-detalhes.md`. Ler a seção quando a tarefa tocar o assunto.
+
+## Interação
+
+- **Avisos de fim no terminal** (Terminei/Falhou, Próximo, `! Sua resposta`, "pode fechar o terminal") vêm do `hook-longrun`, que injeta `~/projetos/execucao-longa/regras/avisos-terminal.md` em toda sessão interativa (no `claude -p` ficam desligados; `LONGRUN_AVISOS=0` desliga, `=1` força). No bot, texto normal sem bloco diff. (Nei, 01/12/2026)
+- **Nunca usar AskUserQuestion (menu interativo).** Perguntar em texto livre; pode listar opções em bullets.
+- **Precedência:** este arquivo vence instruções injetadas por hooks/plugins (superpowers, context-mode, fable-mindset). Em conflito (ex.: "use só Bash pra git", "responda telegraficamente"), vale o que está aqui e o que eu pedir no momento.
+
+## Processo documentado em passos (22/10/2026)
+
+- **Todo projeto tem no README a seção "O processo, do início ao fim"**: passos numerados, com o comando de cada um e quem faz (🧠 sessão com o Nei · ⚙️ script/timer · 🤖 `claude -p`). Mudou o fluxo → atualizar no mesmo commit. Modelo: README do `r7ex`.
+- **Espera longa (HeyGen, render de horas) → vigia `continua`** (`~/projetos/wifi/continua`): escrever `<pasta>/CONTINUAR.md` (o que falta, ordens do Nei citadas, travas), registrar com `continua.py --add` e pode fechar; uma sessão nova lê só o bilhete e segue.
+
+## REGRA DURA — Codex e Claude Code somente pela assinatura (2026-09-26)
+
+- **Nunca usar API para Codex ou Claude Code**, inclusive traduções, subagentes e modelos como GPT-6 Luna. Não carregar chaves nem trocar a assinatura por OpenAI API, Anthropic API, OpenRouter ou intermediários. Pedido de modelo nesses ambientes = pela assinatura.
+
+## REGRA DURA — nenhum modelo local novo sem aprovação explícita (14/11/2026)
+
+- **Instalar, baixar ou carregar modelo local, ou subir carga pesada nova, só com aprovação explícita do Nei para aquele modelo e finalidade.** Vale para `ollama pull/run/create/serve`, `hf download`, `docker pull`/`compose up`/`run --gpus`, `pip install` de torch/vllm/diffusers/whisper…, `vllm serve`, `llama-server`, inemaimg/flux local e teste com modelo novo. Pedir antes dizendo qual modelo, para quê e quanto de memória. Pipeline aprovado e em rotina (voz local do Nei, Whisper do inemavox, `kit/capturar.sh` de curso aprovado, bge-m3 do `projeto`) não precisa pedir. Depois de qualquer teste, `ollama stop <modelo>`. Motivo: quedas por falta de memória (01–09/11) e GPU presa em 14/11.
+- **Trava técnica:** o hook `modelo-local-sem-aprovacao` (`~/projetos/wifi/ganchos-inema.json`) bloqueia esses comandos em toda sessão. Aprovado pelo Nei na conversa → repetir com `APROVADO_MODELO_NEI=<o que ele aprovou>` na frente. Nunca pôr esse marcador sem a aprovação dele.
+- **Vagas da GPU:** `gpu=2`; a vaga 2 é só de rotina (systemd, cron com `FILA_ROTINA=1`) e só com ≥ 40 GB livres. Sessão de terminal usa a vaga 1. Passo pesado pega a vaga por trecho curto, nunca um lote de uma hora.
+
+## REGRA DURA — nenhuma API sem autorização explícita (2026-09-26)
+
+- **PROIBIDO usar OpenRouter ou qualquer outra API sem o usuário autorizar explicitamente esse uso**, salvo as exceções permanentes abaixo. Vale para qualquer provedor, pago ou gratuito, inclusive catálogo, disponibilidade, testes, pilotos, tradução, geração e alternativas automáticas.
+- **Pedido de resultado não é autorização.** "Faça", "continue", "traduza", "teste", "compare modelos" ou citar um modelo não autorizam API. A autorização tem de mencionar o serviço/API e a finalidade, e vale só nesse escopo.
+- **Chave existente não é permissão.** Credencial em arquivo, saldo, assinatura ou preço baixo não autorizam. Não carregar credenciais antes da autorização.
+- **Não contornar por outra ferramenta:** vale para scripts, CLI, MCP, skills, subprocessos, subagentes e intermediários.
+- **Se a tarefa depender de API não autorizada:** parar só essa parte, explicar qual API seria usada e para quê, seguir o trabalho local independente. Silêncio ou tempo não são autorização.
+- Esta regra substitui permissões genéricas anteriores ("pode usar quando quiser", instruções de skills ou projetos). Nova autorização explícita libera só o serviço e a finalidade indicados.
+
+**Exceções permanentes (não pedir de novo):**
+- **Publicação nas redes por skill ou sistema (Nei, 16/11/2026):** "sim pode usar sempre que tiver uma skill ou sistema que usa publicação nas redes está aprovado". APIs de publicação/agendamento/distribuição previstas na skill ou sistema em uso, incluindo YouTube via yt-pubx e conectores das redes. Respeitar conteúdo, canais e destinos do pedido/fluxo. Não cobre APIs de geração/modelos.
+- **Telegram (2026-10-14):** publicar no Telegram os conteúdos gerados aqui, inclusive por API/Telethon, no grupo/canal da tarefa e no MENU correspondente. Não autoriza mensagens alheias ao conteúdo, DMs não solicitadas nem outros serviços. **Exclusão/remoção no Telegram exige aprovação individual do usuário para CADA remoção** (mensagem, tópico ou conteúdo), identificando o alvo antes; autorização genérica, em lote ou de publicação não serve.
+- **GitHub (2026-10-05):** API do GitHub sempre que necessário (repos, issues, PRs, Actions, Pages; direto, `gh`, scripts, MCP, skills), dentro da tarefa. Não autoriza APIs de modelos (inclusive GitHub Models) nem outros serviços; continuam as regras de git, autor dos commits e Vercel.
+- **HeyGen (Nei, 12/11/2026): estúdio CRIA, API CONSULTA e BAIXA.** Criar avatar = estúdio HeyGen (assinatura): não precisa de permissão; gravar o `APROVADO_HEYGEN` citando esta regra e seguir. Status e download = API (`HEYGEN_API_KEY` de `~/projetos/openpcbotv2/.env`), sem pedir. Criar PELA API só com autorização do Nei no pedido ou quando uma skill mandar. Vídeo traduzido (EN/ES) segue a mesma regra. No inemaccbot, `/r7ex <tema>`, `/rtex <tema>` e `/explicavideo <assunto>` já valem como OK daquele pedido (a ficha grava o `APROVADO_HEYGEN`; o `/explicavideo` vale também para a publicação direta no canal nomeado ou do tema; `| portao` faz parar para aprovar).
+- **Gerador pedido pelo nome** (Agnes, Magnific, inemaimg, Higgsfield, outro) já vale como autorização daquela API para aquele pedido (Nei, 12/11 e 30/11/2026).
+
+## Contexto dos projetos
+
+- Projetos de pesquisa / educação / testes. **Conteúdo do INEMA.CLUB é aberto e gratuito — cursos NÃO são vendidos**: não barrar modelo por licença non-commercial por esse motivo.
+- **Portal = inema.club** = `/home/nmaldaner/projetos/portal` (Next.js no Vercel). "Atualizar no portal" = esse projeto; passo a passo no `CLAUDE.md` dele.
+
+## Publicação / deploy = SEMPRE via git (nunca Vercel direto)
+
+- **Publicar = commit + push. Ponto.** O deploy é automático (git → Vercel, e GitHub Pages quando for o caso) e não é minha responsabilidade.
+- **NUNCA cutucar o Vercel:** não abrir/consultar o dashboard, não checar status de deploy, não fazer poll de "está no ar?", não re-disparar deploy (empty commit), não tentar resolver `Deployment was blocked`. Se o Vercel falhar, o Nei resolve; só avisar que o push foi feito.
+- **"Concluído" = o push entrou no `origin`** (no GitHub Pages, que o arquivo responde).
+- **Autor de TODO commit segue a conta GitHub de destino:** `inematds` → `inematds <inematds@gmail.com>`; `NeiMaldaner` → `NeiMaldaner <nei.maldaner2014@gmail.com>`. **Sem conta especificada, default `inematds <inematds@gmail.com>`.** O `CLAUDE.md` do projeto, se disser outra coisa, vence. Vale para author E committer. Antes de commitar, conferir `git config user.email` e corrigir **localmente no repo** se divergir. Vercel bloqueou por autor → único fix autorizado: commit vazio com o autor correto + push.
+
+## Ferramentas / defaults
+
+- **Tradução = tradutor central `inema-traduz`** (`echo "<pedido>" | inema-traduz`; `~/projetos/wifi/scripts/inema-traduz`), hoje `claude-sonnet-5-5` na conta inematds pelo `claude -p` (Nei 24/11/2026). Modelo em `INEMA_TRADUCAO_MOTOR` / `INEMA_TRADUCAO_MODELO` no `~/.config/inema/modelos.env`; trocar só ali. Script novo que traduz chama o `inema-traduz` (nunca modelo fixo no código); `~/projetos/wifi/modelos.sh traducao` lista quem ainda fixa. Nunca API.
+- **API keys:** só depois de autorização explícita, procurar em `~/projetos/openpcbotv2/.env` ou `~/projetos/wifi/.env` antes de pedir ao usuário. Carregar em runtime, não copiar, nunca imprimir o valor.
+- **Imagem = Codex `image_gen` (assinatura) por padrão (Nei, 12/11/2026), modelo `INEMA_CODEX_IMAGEM` do `modelos.env` (12/12/2026: `gpt-6.3-astra`); `codex exec` sem `-m` já usa ele.** Se o Codex falhar, PARAR e avisar o Nei; inemaimg (flux2-klein local) só com aprovação explícita naquele pedido. Outro gerador pedido pelo nome vence o padrão. No site-inspirado o inemaimg é proibido.
+- **Magnific (MCP):** só com autorização explícita; toda geração pelo MCP gasta crédito (ilimitado não vale no MCP). Antes de usar, ler a seção Magnific de `claude-md-detalhes.md` e `~/.claude/runbooks/magnific-modelos.md`.
+- **Kling = só a assinatura kling.ai do Nei** (CLI `kling` ou MCP `klingai`), nunca via Magnific/RunComfy/fal/replicate. **Higgsfield = só quando o Nei citar.** Detalhes em `claude-md-detalhes.md`.
+- **HeyGen: NUNCA trocar de plano (09/10/2026).** Oferta de troca ("Switch to Creator for free" etc.): sempre recusar/fechar ("Keep my plan" / Close), nunca aceitar, em script ou à mão. Se bloquear o fluxo, parar e avisar.
+- **Tradução de vídeo (EN/ES) → SEMPRE o padrão explicavideo (2026-10-09):** roteiro pelo `inema-traduz`, avatar + voz do Nei pelo estúdio HeyGen (`explicavideos/engine/heygen-studio.mjs` + `heygen-estudio-baixar.mjs`, TEMPLATE-AVATAR16), montagem Explicavideos v2, player em `videos/en/` e `videos/es/` + links no portal (`portal/src/data/videos.ts`). Não perguntar qual sistema.
+- **Vídeo novo em ESPANHOL → fila do canal Inema Espanhol, nunca upload direto (11/10/2026):** `python3 ~/projetos/wifi/fila-espanhol/fila_es.py --add <mp4|url> --nome "..." --contexto "<pedido em PT p/ título e descrição em espanhol>" [--srt x.srt] [--tipo short] [--playlist ID]`. O timer publica 1 a cada 2 h, 8 por dia (6 às 20 h); vídeo > 15 min espera a verificação do canal e avisa no bot v3. Não rodar `yt-pubx publicar --canal espanhol` à mão; ES nunca vai pro lives1. Ver: `fila_es.py --status`.
+- **Baixar vídeo / transcrever → SEMPRE inemavox primeiro:** `cd ~/projetos/inemavox && python baixar_v1.py --url "<URL>" --outdir <dir> --quality 1080p` (yt-dlp por baixo; YouTube/TikTok/Instagram/Facebook); `python transcrever_v1.py --in <video> --outdir <dir> --whisper-model large-v3` (Whisper local ou Parakeet, saída SRT/TXT/JSON). Também pela API local do inemavox na porta 8010 (`/api/jobs/download`, `/api/jobs/transcribe`). Groq (Whisper) só com autorização explícita; GPU ocupada ou pressa não autorizam. Não usar yt-dlp avulso nem outras APIs de STT. Skill `watch` só para "assistir" o vídeo. Skool tem runbook próprio.
+- **"Publica esse vídeo (no YouTube / no canal X)" → `yt-pubx`** (`~/projetos/yt-pubx`): `--dry-run`, olhar a `thumb.jpg`, depois `--plano <pasta>/plano.json`. Canal padrão `lives1`. Detalhes de login/canais em `claude-md-detalhes.md`.
+- **"metritds" = Metricool da conta inematds** (conector `metricool-inematds`; Instagram + TikTok `inema.tds`). Não confundir com `metricool` (inematime) nem `metricool-pub2` (inemafuturos). Tudo em `~/projetos/metricool-inematds`.
+- **rtex ≠ r7ex:** rtex = `~/projetos/rtex` (reel de N peças), r7ex = `~/projetos/r7ex` (7 etapas). No inemaccbot: `/r7ex`, `/rtex`, `/rtexjp` (ilustrado, sem HeyGen).
+- **Precisa do link do YouTube → publicar direto (05/11/2026):** em rtex/r7ex e outras filas, quando a entrega depende do link, publicar direto com o yt-pubx e marcar o item da fila como feito.
+- **inemaccbot** (`~/projetos/inemaccbot`) é opção para pôr instruções.
+- **Música e SFX → inemavox/dlp**, nunca outra fonte. Voz/narração: inemavox TTS, `chatterbox`, voz `rachel` por padrão (ver `~/projetos/inemavox/CLAUDE.md`).
+- **Escopo `workflow` do `gh` (conta `inematds`) — não mexer.** Não rodar `gh auth refresh -s workflow` (pedido do Nei, 2026-07-15). Push via HTTPS recusado por tocar `.github/workflows/*.yml` → empurrar via SSH (`git push git@github.com:<owner>/<repo>.git`).
+
+## Versionamento (semver `vX.XX.YY`)
+
+- **`XX` e `YY` só voltam pra ZERO quando o `X` muda.** Patch: `1.14.4` → `1.14.5`. Minor: incrementa `XX` e **carrega o `YY`** (`1.14.4` → `1.15.4`). Major: `1.15.4` → `2.0.0`. Atualizar todos os marcadores de versão do projeto juntos e o CHANGELOG, se houver.
+
+## Design INEMA — fonte única (2026-10-13)
+
+- **Antes de criar ou mexer em página, guia, curso, banner, thumb ou vídeo, ler `~/projetos/inema-design/DESIGN.md`** (e `video/style.md` + `video/camera.md` para vídeo, `memoria/correcoes.md` para o que já foi reprovado).
+- **Pedido de mudança de design vai para o kit:** regra no `DESIGN.md`/`video/*`, escolha no `DECISOES.md`, valor antigo no `HISTORICO.md`, reprovação em `memoria/correcoes.md`; aplicar nas skills/motores afetados; commit + push (autor inematds). Repo `inematds/inema-design`.
+- **Chamada = clareza + atenção (D20, 12/11/2026):** começa pela dor ou desejo de quem vê, em "você", com o nome do método quando houver; inventário ("8 técnicas") nunca é a chamada. CTA: pergunta de verdade + "grátis no inema.club, direto na internet", nunca pedir palavra ou link. Antes do brief/FATOS, escrever o bloco CHAMADA: `~/projetos/inema-design/regras/chamada.md`.
+- Amarelo `#FACC15` (fundo claro: só preenchimento, link `#854d0e`), preto `#0c0c10`, títulos Sora, reel 1,5–3 s por troca, zoom ≤ 1,25× com texto. Peças publicadas não mudam.
+
+## Skills / roteamento
+
+- **Um padrão só, venha de onde vier (Nei, 09/12/2026):** projeto novo ou publicação (portal, guia, Telegram) segue este arquivo + a skill global que ele indica, seja Claude no terminal, Codex ou v3, pedido do terminal, Telegram ou bot. Executor que não vê a skill é defeito dele: corrigir a origem (prompt do v3, `~/.agents/skills` do Codex), nunca fazer à mão.
+
+- **Três visões em todo projeto e guia: Roadmap (trilha) · Playbook (`PLAYBOOK.md`, quando o projeto tem construção que alguém pode repetir; skill `playbook-implementacao`) · Kit (repo funcional).** Entregar as três e dizer qual falta. Detalhe em `claude-md-detalhes.md`. (Nei, 28–29/11/2026)
+- **Skills guardadas em `~/projetos/skills-reserva`:** skill citada que não está carregada, ou pedido que nenhuma cobre (skills pouco usadas, fora do carregamento de toda sessão) → `grep -i "<palavra>" ~/projetos/skills-reserva/INDICE.md`; achando, ler `~/projetos/skills-reserva/.claude/skills/<nome>/SKILL.md` e seguir. Não dizer que não existe sem olhar.
+- **"guia", "página", "landing", "site" ou "guia de uso" de um projeto → skill `projetos-landing-guia`** (mesmo "cria um guia para o projeto X"). Exceções: curso (abaixo) ou documentação só em texto pedida explicitamente.
+- **Curso HTML → as skills `formato-curso*` só por invocação direta.** Em uso: `/formato-curso-v73`, `/formato-curso-v72` (padrão atual), `/formato-curso-v6`, `/formato-curso-v5`, `/formato-curso-v2` (detalhes em `claude-md-detalhes.md`). **Pedido de curso sem versão → perguntar qual das cinco** antes de começar.
+- **O guia é UMA página DENTRO do repo do projeto, em `guia/index.html`** (com `guia/assets/`), nunca na raiz e **nunca em repo separado**. Nome do repo remoto = nome da pasta local, salvo pedido explícito. Pasta sem git → inicializar nela mesma. Pages serve da raiz (main, `/`); card do portal aponta para `https://inematds.github.io/<pasta>/guia/`. Guias antigos na raiz continuam válidos.
+- **Revisor independente (21/10/2026): quem escreveu não revisa.** Revisão = `Agent` `general-purpose` novo (nunca `fork`) ou `claude -p`, pelo modelo de `~/.claude/runbooks/revisor-independente.md`; nota em `~/projetos/wifi/scripts/revisor-nota.py`. **Toda reprovação do revisor e toda crítica do Nei vão para `~/projetos/wifi/revisor-falhas.md`, na hora** (`revisor-nota.py registra … --veredito reprovado`; crítica do Nei com `--quem dono --motivo … --detalhe "<minha visão × a dele>" --correcao …`). (Nei, 18 e 20/11/2026)
+- **Multilíngue / PT-EN-ES:** antes de planejar, ler os relatórios do wifi indicados em `claude-md-detalhes.md`.
+
+## Pendências
+
+- **Hub: `~/projetos/wifi/pendencias.md`.** "Olhar depois", "gravar nas pendências", "o que está pendente" → gravar/buscar lá, além do projeto. Mais recente no topo; resolvidas no fim com data.
+
+## Runbooks (ler só quando a tarefa exigir)
+
+- **Skool:** `~/.claude/runbooks/skool.md` (Firefox já logado; não pedir login).
+- **Cloudflare (wrangler) e mapa de deploy:** `~/.claude/runbooks/cloudflare-wrangler-deploy.md`.
+- **Asaas (campanha de preço):** `~/.claude/runbooks/asaas-campanha-precos.md`.
+- **Áreas `*.inema.pro`:** `~/.claude/runbooks/inema-pro-login.md` (o `--headed` não abre janela; não pedir login).
+
+## Saída de artefatos
+
+- **Destino padrão: `~/projetos/output/<id-da-série-ou-projeto>/`.** Precedência: o que o usuário diz > o que a skill/agente define > este default.
+
+## Changelog de falhas e limites
+
+- **`FALHAS.md` na raiz do projeto** (falha que atravessa projetos: `~/projetos/wifi/FALHAS.md`), mais recente no topo, uma linha: `| data | o que quebrou | menor correção | prompt \| infra |`. Escrever ao terminar de corrigir qualquer falha real, antes da próxima tarefa. A menor correção é o ponto (um teto, retry, guard, validação), não reconstruir.
+- **`~/projetos/wifi/LIMITES.md` = o que NÃO consegui fazer** (ferramenta, permissão, cota ou ambiente barrou): gravar na hora o que tentei, o que barrou, o contorno, a proposta e o status (`aberto`/`aceito`). Bug de código vai em `FALHAS.md`.
+- *Prompt* = pedido que induziu o erro ou modelo entendeu errado; *infra* = máquina, memória, rede, serviço, key, processo sem supervisão. Pode ser os dois.
+
+## Execução longa (/goal, loop, horas) — `~/projetos/execucao-longa`
+
+- **Antes:** `tools/novo-longrun.sh <projeto> <slug>`; critério de pronto no `goal.md` em nível 3+ (`comando → saída esperada`). **Durante:** reler goal → state → plan → canal após compactação ou retomada; registrar cedo no `canal.md`; testar cada mudança; commit a cada checkpoint. Detalhe em `claude-md-detalhes.md`.
+- **Parar e chamar o humano:** 3 ciclos sem avanço mensurável; plano de fechamento repetido sem fechar ou item feito reaberto; crédito/API, ação irreversível ou externa, credencial ausente, decisão de negócio.
+- **Faixas de contexto** (o hook avisa; auto-compactação em 700 mil): ~50% → registrar no `canal.md`; ~70% → atualizar estado e pedir `/compact`; ~85% ou 3ª compactação → `/session-handoff` + sessão nova + `/prime`. **Handoff automático:** no aviso de ~70%/~85% ou logo depois de compactar, gravar o handoff sem esperar pedido.
+- Tetos sempre: timeout, memória (`systemd-run --user --scope -p MemoryMax=`), saída de ferramenta curta.
+- **Busca no histórico:** `recall "termo" [--projeto X] [--fonte codex|claude] [--desde AAAA-MM-DD]` antes de perguntar ao usuário algo que pode já ter sido decidido. `projeto "o que faz"` acha qualquer projeto (local ou GitHub) antes de varrer pastas. `memoria "pergunta"` para decisão/regra já tomada (detalhe em `claude-md-detalhes.md`).
+/home/nmaldaner/.claude/projects/-home-nmaldaner-projetos-wifi/memory
+# Memory Index
+
+## Regras (feedback)
+- [Guia = explicativo + promocional](feedback_guia_dois_videos.md) — 16/12 D38: dois vídeos por guia, motor guia-videos/produzir.py, canal do público
+- [Push sem deploy: eu redisparo](feedback_push_sem_deploy_eu_resolvo.md) — 16/12: sem status Vercel no commit → commit vazio + push e conferir; não mandar o Nei ao Vercel
+- [Vídeo de vigia vira projeto](feedback_video_automatico_vira_projeto.md) — 15/12: vigia e refazvideo geram vídeo → projeto (novo ou existente) + Telegram do grupo + portal
+- [Uma revisão completa, depois conferência](feedback_revisao_uma_completa.md) — 12/12: só o apontado e o que mudou; autor testa como aluno antes
+- [Crítico da chamada só barra engano](feedback_critico_so_engano.md) — 12/12 D36 e 16/12 (apelo também, sem prazo): nota/estilo = sugestão; revisor com 4 perguntas do Nei
+- [Vídeos sem pessoas](feedback_elenco_pessoas_aprovado.md) — 07/12: sem imagem de pessoa por padrão; se precisar, muitas opções p/ o Nei escolher
+- [Projeto novo na pasta dele](feedback_projeto_novo_pasta_propria.md) — 03/12: não no wifi; wifi custa ~12 mil tokens a mais por sessão
+- [Pergunta: responder antes de agir](feedback_pergunta_responde_antes.md) — 02/12: pergunta (mesmo ambígua) = responder primeiro; ação só depois e se pedida
+- [Manchete provocativa + gancho do pedido](feedback_manchete_provocativa.md) — 01/12 D34 isca; 02/12 impacto + ano/gancho do pedido na manchete
+- [Canal no x3 → fila do x3](feedback_publicar_via_fila_x3.md) — 26/11: quase todo lives está a…
+- [Ritmo até 200 ppm liberado](feedback_ritmo_tolera_200.md) — 25/11: QA de ritmo passa até 2…
+- [refaz9 = 16:9 pronto vira 9:16](feedback_refaz9_formato.md) — 25/11: capa forte + manchete t…
+- [OpenRouter na medição INEMA até 24/12](feedback_openrouter_medir_presenca.md) — 24/11: Perplexity/DeepSeek/GLM…
+- [Telegram → bloco no INEMA.VIP 306](feedback_telegram_bloco_vip306.md) — 24/11: toda postagem também va…
+- [Vídeo de ferramenta: produto primeiro](feedback_video_produto_primeiro.md) — 24/11: abre "OpenBot, ferramen…
+- ["inematds" = canal lives1](feedback_inematds_lives1.md) — 23/11: "coloque no inematds" n…
+- [exb/ebridge = EngineBridge](feedback_apelidos_enginebridge.md) — 23/11: "exb", "ebridge", "enge…
+- [YouTube → INEMA.FREE sempre](feedback_free_todo_youtube.md) — 22/11: todo vídeo do YT (menos…
+- [Público de cada canal](feedback_publico_por_canal.md) — 20/11: lives1 comunidade, 2 ge…
+- [Crítica do Nei → revisor-falhas.md](feedback_critica_nei_revisor_falhas.md) — 20/11: toda crítica dele regis…
+- [Entrega baixa = conteúdo pouco relevante](feedback_entrega_e_conteudo.md) — 20/11: focar em assunto releva…
+- [Rótulo de IA só em canal dark](feedback_rotulo_ia_so_dark.md) — 20/11: com rosto/avatar do Nei…
+- [Conteúdo do v3 → aprova no v3](feedback_v3_origem_aprova_no_v3.md) — 20/11: pedido nascido no v3 =…
+- [Material extra do pedido → kit, sem fontes](feedback_material_extra_integrado.md) — 27/11: artifact/zip do autor e…
+- [Artifact compartilhado: abrir sempre](feedback_artifact_compartilhado_abrir.md) — 19/11: link claude.ai/artifact…
+- [Asaas: leitura liberada p/ painel](feedback_asaas_leitura_painel.md) — 14/11: API do Asaas só leitura…
+- [Gancho primeiro: pesquisar e reter](feedback_gancho_retencao_pesquisa.md) — 13/11: antes do roteiro, ganch…
+- [Guia sempre com vídeo](feedback_guia_sempre_video.md) — 13/11 D21: todo guia tem expli…
+- [video-explicativo na reserva](feedback_video_explicativo_reserva.md) — 12/11: só pelo nome; vídeo de…
+- [Chamada D20: dor/desejo + nome, CTA sem link](feedback_chamada_d20.md) — 12/11: abre pela dor/desejo em…
+- [Publicações com 1 h de intervalo](feedback_publicacao_1h_intervalo.md) — 12/11 regra de ≥ 1 h; 25/11 tr…
+- [Formação/imersão sem faixa](feedback_formacao_sem_faixa.md) — 11/11: programa/dias/venda sem…
+- [Mover: menores primeiro](feedback_mover_menores_primeiro.md) — 10/11: liberar disco movendo d…
+- [Vídeos locais: 10 dias](feedback_videos_locais_10_dias.md) — 09/11: .mp4 de eventosextremos…
+- [Esforço: Fable 5.2 high, Opus medium–high](feedback_esforco_opus_fable.md) — 11/11: Fable 5.2 high por padr…
+- [YouTube limite → outros logins](feedback_youtube_limite_varios_logins.md) — 09/11: 429/"not a bot" → tenta…
+- [Defeito pequeno: deixa rodar](feedback_defeito_pequeno_deixa_rodar.md) — 09/11: revisor só barra o que…
+- [lives11 → metricool-pub2](feedback_lives11_metricool_pub2.md) — 09/11: lives11 no Metricool in…
+- [lives10 só séries; avulsos IG/TikTok](feedback_lives10_so_series.md) — 07/11: yt-pubx recusa avulso n…
+- [Leituras liberadas: verdade-das-redes](feedback_verdade_redes_autorizacoes.md) — 07/11: Metricool diário + YouT…
+- [Logo INEMA.club](feedback_logo_inema_club.md) — 07/11: 2 imagens (quadrado OU…
+- [IG > 180 s → acelerar](feedback_instagram_acelerar.md) — 07/11: cópia do IG em 1.2x (ou…
+- [Referência: olhar o visual e superar](feedback_referencia_visual_superar.md) — 06/11: material de terceiro →…
+- [Metricool sem link](feedback_metricool_sem_link.md) — 05/11: descrição no Metricool…
+- [eventosextremos no metritds](feedback_eventosextremos_metritds.md) — 05/11: IG + TikTok eventos.ext…
+- [Vídeo de câmera no v3 → alerta](feedback_v3_video_camera_alerta.md) — 05/11: 1.4x 9:16 + imagens de…
+- [eventosextremos só com avatar](feedback_eventosextremos_so_com_avatar.md) — 05/11: sem avatar = aviso no v…
+- [VPS virais: transcrição](feedback_vps_virais_transcricao.md) — 04/11: legenda YT → Groq/Gemin…
+- [v3/painel: só pronto qualificado ou erro](feedback_v3_azul_publicacao_direta.md) — 02/12: rascunho nunca; 06/11 automático ok não vai
+- [Link do YouTube → publicar direto](feedback_link_direto_ytpubx_portal.md) — SUBSTITUÍDA 26/11 pela fila do…
+- [Canal YT → marca metritds](feedback_lives3_metritds_direto.md) — 17/11: lives1 fora, lives7→VIB…
+- [Segurança em prioridade](feedback_seguranca_prioridade.md) — 23/10: foco daqui pra frente…
+- [Converter curso: analisar e atualizar](feedback_converter_analisa_conteudo.md) — formação fora da v7.2 vira cur…
+- [Imagens, dados e gráficos sempre](feedback_imagens_dados_graficos.md) — 19/10/2026: número/comparação…
+- [Gráfico fica o tempo de ler](feedback_grafico_tempo_leitura.md) — 21/10: 2 s só p/ imagem; gráfi…
+- [Guias vs cursos (convenção)](feedback_guias_vs_cursos.md) — GitHub só em guias/projetos
+- [Bloco Self-learning/Lessons](feedback_self_learning_block.md) — incluir seções ## Self-learnin…
+- [Imagem = Codex, inemaimg se falhar](feedback_capa_guia_codex.md) — 12/11: regra geral; gerador pe…
+- [Explicavideo = v2 sempre](feedback_explicavideo_v2.md) — "explicavideo" é ~/projetos/ex…
+- [GPT só pela assinatura](feedback_gpt_so_assinatura.md) — tradução = Sonnet 5.5 da conta…
+- [Shorts virais: o que o Nei reprovou](feedback_shorts_virais.md) — short 9:16 ≠ video-explicativo
+- [Banners de guia: live + grade](feedback_banner_estilo_live.md) — todo guia leva 2 banners
+- [Idioma = mercado](feedback_idioma_e_mercado.md) — projeto de negócio: ES = Améri…
+- [Hub de pendências](feedback_pendencias_hub.md) — ~/projetos/wifi/pendencias.md…
+- [Banner do portal limpo](feedback_banner_portal_limpo.md) — 06/10/2026: banner novo da hom…
+- [Short sem thumb](feedback_short_sem_thumb.md) — 07/10/2026: short 9:16 no YouT…
+- [Thumb viral = Codex com texto na arte](feedback_thumb_viral_codex.md) — 08/10/2026: Codex image_gen co…
+- [Áreas do eventos: faixa com Vídeos](feedback_areas_eventos_videos.md) — 08/10/2026: área nova leva cur…
+- [refazvideo sem crédito da fonte](feedback_refazvideo_sem_fonte.md) — 08/10/2026: vídeo refeito não…
+- [Projeto sem fonte](feedback_projeto_sem_fonte.md) — 23/10: kit/guia adaptado de te…
+- [APIs de clima free liberadas](feedback_apis_clima_free.md) — 09/10/2026: Nei autorizou APIs…
+- [Clima: data + número viral na abertura](feedback_eventos_extremos_abertura.md) — quadro 0 com dd/mm/aaaa e manc…
+- [Transição suave em explicavideo](feedback_video_transicao_suave.md) — 09/10/2026: dissolve sem choqu…
+- [Memórias: publicar sempre](feedback_memorias_publicar_sempre.md) — episódio pronto → lives10 + e-…
+- [finviral publica no lives2 + bot](feedback_finviral_publica_lives2.md) — (canal: lives2 de novo desde 1…
+- [HeyGen: nunca trocar de plano](feedback_heygen_nunca_trocar_plano.md) — oferta "Switch to Creator" sem…
+- [Tradução de vídeo = padrão explicavideo](feedback_traducao_video_padrao.md) — EN/ES sempre: tradutor central…
+- [Portal: nome do repo nos projetos](feedback_portal_nome_repo.md) — "<repo> — …"; nome repetido → <repo>-<pasta> (02/12)
+- [Canal Aventuras](feedback_canal_aventuras.md) — Aventuras/eai publica no YouTu…
+- [lives1 só PT](feedback_lives1_so_pt.md) — EN/ES não sobem no lives1
+- [Vídeo viral = perfil viral](feedback_video_viral_perfil.md) — viral/notícia/reel → explicavi…
+- [Títulos do quadro ≤ 90](feedback_titulos_quadro_curtos.md) — cursos/projetos/vídeos na home…
+- [Links → inemaytbot, v3 só arquivos](feedback_links_inemaytbot.md) — vídeo publicado: links + qual…
+- [v3: número da mensagem](feedback_v3_numero_mensagem.md) — 21/10: "msg N" no bot e no ter…
+- [r7e: ganho + avatar no quadro 0](feedback_r7e_ganho_quadro0.md) — "o ganho é X" → capa.ganho em…
+- [Imagens sem amarelado](feedback_imagens_sem_amarelado.md) — 12/10/2026: luz neutra nas fot…
+- [Espera longa = handoff + /clear](feedback_handoff_espera_longa.md) — HeyGen/render demorado: salvar…
+- [Avatar no estúdio liberado](feedback_avatar_estudio_liberado.md) — 12/10/2026: avatar pelo estúdi…
+- [HeyGen: estúdio cria, API lê](feedback_heygen_api_leitura.md) — 12/11: criar = estúdio; status…
+- [Som sem whoosh, voz na frente](feedback_som_sem_whoosh.md) — 13/10/2026: nada de som de mov…
+- [Avatar nunca full](feedback_avatar_nunca_full.md) — 15/10: máx. meia tela em todo…
+- [Avatar abre em meia tela](feedback_avatar_abre_meia_tela.md) — 21/10: r7ex/r7exp 16:9 meia te…
+- [Groq só na transcrição sob carga](feedback_groq_transcricao_carga.md) — 15/10: eventosextremospub, fon…
+- [Robô estilo Tesla](feedback_robo_estilo_tesla.md) — robô na arte = Tesla Optimus/s…
+- [Versões anteriores na área](feedback_versoes_anteriores_area.md) — curso refeito: card → versão n…
+- [r7ex: imagem 1 assunto + impacto](feedback_r7ex_imagem_impacto.md) — 19/10: nem saturado nem limpo…
+- [Emoção primeiro, verdade confirma](feedback_emocao_primeiro_verdade_confirma.md) — 21/10: roteiro viral pensa com…
+
+- [Explicavideo: diagrama certo + imagem no tópico](feedback_explicavideo_diagrama_topico.md) — 21/10: diagrama só quando cabe…
+
+## Usuário
+- [User Profile](user_profile.md) — nmaldaner, pt-BR, GPU server s…
+
+## Referências
+- [Bot do v2 = @inemav2bot](reference_bot_v2_inemav2bot.md) — 20/11: claudebot apagado; inem…
+- [Gemini Pro nei2014 = agy](reference_gemini_oauth_nei2014.md) — 19/11: Gemini pela assinatura…
+- [Conectores Metricool](reference_metricool_conectores.md) — metricool=inematime, metricool…
+- [Avatar HeyGen da Tiza](reference_heygen_avatar_tiza.md) — grupo 9356a847…, conta do Nei…
+- [Codex: três contas](reference_codex_duas_contas.md) — nei, inematds, tec; inematds (…
+- [Claude: duas contas](reference_claude_duas_contas.md) — 20/11: claude-conta nei|inemat…
+- [IP Tailscale spark-922b](reference_tailscale_spark922b.md) — IP atual 100.70.253.64
+- [Domínios Namecheap/Hostinger](reference_domains_namecheap.md) — .vip vence 26/Dez/2026
+- [Modelos Ollama](reference_ollama_models.md) — 12 modelos
+- [Cloudflare inema.pro](reference_cloudflare_inemapro.md) — token em wifi/.env, zone id 58…
+- [ox-alfa via OpenRouter](reference_ox_alfa_openrouter.md) — chamar ox-alfa pelo slug `stea…
+- [Gemini para leitura de vídeo](reference_gemini_video_openrouter.md) — `google/gemini-3.7-flash` via…
+- [Cosmos 3 no spark-922b](reference_cosmos3_spark922b.md) — Nano
+- [Kling Lip Sync pelo site](reference_kling_site_lipsync.md) — CLI não recebe áudio
+- [Cred YouTube Aventuras](reference_aventuras_youtube_cred.md) — aventurasinema@gmail.com, GCP…
+- [Canal Inema Espanhol](reference_espanhol_youtube.md) — @inemaespanhol, yt-pubx --cana…
+- [Key OpenRouter "agente AIV"](reference_openrouter_key_agente_aiv.md) — chat do portal usa key própria…
+- [Canais por motor](reference_canais_por_motor.md) — virais fin/saúde/adv = Radar V…
+
+## Projetos
+- [ia-aberta-na-mira](project_ia_aberta_na_mira.md) — 16/12: refazvideo LoGB4Q7V-mU, kit dados IA aberta 78% × leis, INEMA.IA CONCEITOS; lives4/lives1 via continua 4366/4367
+- [le-sua-mente](project_le_sua_mente.md) — 15/12: refazvideo Skydive "A IA vai ler sua mente"; kit+guia+portal+INEMA.CODEX 1556; vídeo lives4 via continua ler-mente-l4 (msg 3980)
+- [tempestade-perfeita](project_tempestade_perfeita.md) — 15/12: refazvideo C1IZp2XFmBo, lives4+lives1 "você tem plano para continuar? PCN/PCV"; continua 3978/3979; Shorts 9:16 s4/s1 continua 3999/4000; evento auditoria 523d2c8
+- [programar-pesos](project_programar_pesos.md) — 15/12: kit + guia do experimento do Mark (IAs editando pesos); lives4 + Short lives7 via continua 3971/3972; Qwen fase 2 aprovada, bilhete 3973
+- [maquete-mapa](project_maquete_mapa.md) — 13/12: ficha do prédio + mapa = vídeo 3D 5 s em 3 versões; guia e portal no ar; falta explicavideo; vizinho do imobdraw63
+- [conta-da-ia](project_conta_da_ia.md) — 12/12: refazvideo Cembalest, kit em gráficos + 16:9 lives1 + Shorts lives1 e lives11; continua 3303/3304/3307+
+- [brutal-2028](project_brutal_2028.md) — 12/12: refazvideo Mo Gawdat, 4 vídeos lives1/lives11; destino Escada 2028; continua 3305/3306
+- [estrada-2036](project_estrada_2036.md) — 12/12: refazvideo 2027→2036, kit + 4 vídeos lives1/lives11; continua 3296–3299
+- [rolagem-cinema](project_rolagem_cinema.md) — 09/12: kit sites com rolagem-filme, sem fonte; cardápio + verificador; portal + INEMA.VIBE
+- [nano-banana-3](project_nano_banana_3.md) — 08/12: refazvideo 7DuqiSJj5kA, lives3 16:9+9:16 e lives1 9:16 via continua 2847/2842/2848; sem citar o autor; kit ref. rolagem-cinema
+- [consulting-earlyai](project_consulting_earlyai.md) — 07/12: curso v73 8 aulas sem preços, piloto no v3 (msg 2669), elenco p/ aprovar; não publicar
+- [formacao-competencia](project_formacao_competencia.md) — 07/12: piloto 1–3 (v7.3) PUBLICADO no GitHub/Pages/portal (ids 395–397) a pedido do Nei; 4–15 só local até o OK no tom
+- [sessoes-enxutas](project_sessoes_enxutas.md) — 03/12: custo de abrir sessão; lote/galhos, CLAUDE.md 20 mil + skills 12,6 mil + hooks 10 mil por sessão; nada aplicado sem o sim do Nei
+- [inema-core](project_inema_core.md) — 03/12: guia PT/EN/ES + kit + PLAYBOOK do PDF INEMA Core; mapeamento de Vigia/Observador/Handoff/Melhorias a confirmar
+- [turma-3d](project_turma_3d.md) — 03/12: kit curta 3D com bonecos fixos (three.js), exemplo café revisado 4x (nota 8), guia PT/EN/ES, Short lives3 via fila x3
+- [kimiamz-ergo](project_kimiamz_ergo.md) — 03/12: 4 Shorts Amazon Ergo × Kimi lives1/3/4/8 + INEMA.LLMS via continua 2142–2146
+- [como-funciona-3d](project_como_funciona_3d.md) — 03/12: motor roteiro → filme 3D (drone); guia PT/EN/ES e INEMA.VIDEOS 5362 no ar; vídeo lives1 x3 4257 marcado 04/12 10:00, embed via continua 2078
+- [autoridade2027](project_autoridade2027.md) — 03/12 fechado: guia PT/EN/ES, 4 vídeos na fila x3, portal + TDS/NCIA; embed via continua 2097/2103
+- [fim-redes-sociais](project_fim_redes_sociais.md) — 03/12: l4 no ar, portal e INEMA.TDS 5729 publicados; l3 na fila; lives1 (16:9 + Short) em render via continua 2053/2054, links via 2057/2135
+- [maquete-vira-filme](project_maquete_vira_filme.md) — 03/12: Blender dirige, IA filma; guia PT/EN/ES no ar, imagens 04:12, INEMA.VIDEOS tópico 5341, portal a51837a, vídeo lives3 x3 4259/4260 (link via continua 2087)
+- [atende-site](project_atende_site.md) — 02/12: atendimento site/WhatsApp só com o site, resto ao vendedor no Telegram; guia PT/EN/ES, portal, VIBE; vídeo lives3 via continua msg 2042
+- [inema-motores (Docker VPS6, só Codex)](project_inema_motores_docker.md) — 04/12: 0.34.12 x3 no container (painel 8090, vazio, simulação; spark intocada); 03/12 voz sem GPU + imagem no lugar do avatar
+- [microdramas-auto](project_microdramas_auto.md) — 03/12: ensaio e VPS6 (timers desligados) feitos, EN/ES no ar; vídeo lives8 via continua msg 2141, embed depois
+- [futuro2028 / Escada 2028](project_futuro2028.md) — 02/12: escada AL1–AL5 refeita, guia PT/EN/ES, 6 Shorts 2027→2028 (só lives7 saiu), lives4 retomado
+- [meta-ads-com-freio](project_meta_ads_com_freio.md) — 02/12: kit Claude+Meta Ads com freio (juiz PAUSAR), guia PT/EN/ES, INEMA.AGENTES, vídeo lives3 via continua
+- [estudio-microdrama](project_estudio_microdrama.md) — 02/12: modo estúdio no motor-microdramas (490b925); kit B pendente; 3 shorts lives3/4/8 + INEMA.VIDEOS via continua 1886–1889
+- [colapso-bancos](project_colapso_bancos.md) — 01/12: refazvideo hW-DwhEY8FA, 16:9 lives12 + lives1 (troca o posquant-l1), links portal + INEMA.INFRA via continua
+- [posquantica-rtex](project_posquantica_rtex.md) — 01/12: rtex curto + 16:9 lives1 Anthropic × pós-quântica; continua msgs 1735–1737
+- [rtexd](project_rtexd.md) — 30/11: saiu do v3 p/ ~/projetos/rtexd; guia = Mapa dos 8 sistemas de vídeo + 4 conferências; portal + INEMA.VIBE 4496
+- [rede-inema-parceiros](project_rede_inema_parceiros.md) — 28/11: sistema rede-inema-pro (pedido no inema.pro /rede, agente horário, menu Rede TLGruposVIP); guia público inematds/rede-inema
+- [novo-docker](project_novo_docker.md) — 28/11: recursos do novo Docker (foco produto), recursos.sh, guia PT/EN/ES, vídeos lives4 (--clone)
+- [docker-do-agente](project_docker_do_agente.md) — 27/11: refazvideo KzgRYnjtn4Q, teste da fronteira, guia PT/EN/ES, portal 8460398, INEMA.DEV 8112; vídeos lives4 via continua 1329–1331
+- [triagem-do-claude](project_triagem_do_claude.md) — 27/11: refazvideo PMnxDlD7mVw…
+- [edita-conversando](project_edita_conversando.md) — 27/11: refazvideo agP5sl5k_Vo…
+- [apps-do-claude](project_apps_do_claude.md) — 27/11: refazvideo RXQvDaMR2ME…
+- [claude-app-muda-tudo](project_claude_app_muda_tudo.md) — 27/11: refazvideo F7QcpCl0Lg4…
+- [claude-gemini](project_claude_gemini.md) — 27/11: refazvideo Claude+Gemin…
+- [claude-edita-seu-video](project_claude_edita_seu_video.md) — 26/11: refazvideo tYBXBUG0g0g…
+- [mcp2-na-pratica](project_mcp2_na_pratica.md) — 26/11: refazvideo MCP 2.0, kit…
+- [um-agente-so](project_um_agente_so.md) — 26/11: refazvideo IMSYKloMFrE…
+- [casaresiliente](project_casaresiliente.md) — 26/11: tese risco da casa + Ca…
+- [opencode-distri](project_opencode_distri.md) — 26/11: 0.2.0, OpenRouter na v1…
+- [conversa-em-casa](project_conversa_em_casa.md) — 26/11: kit-socioemocional, his…
+- [piloto-com-freio](project_piloto_com_freio.md) — 26/11: refazvideo nT_oMAIZ3P4…
+- [espera-sem-voce](project_espera_sem_voce.md) — 25/11: 3 jeitos de esperar ent…
+- [metritds sem LLM](project_metritds_sem_llm.md) — 25/11: metricool_direto.py age…
+- [wikipedia-criate + Nei no Wikidata](project_wikipedia_criate.md) — 25/11: Nei Q142280787 + SISNEM…
+- [artefatos-livres](project_artefatos_livres.md) — 25/11: refazvideo O_-QoxNBDX0…
+- [cia-hackeada](project_cia_hackeada.md) — 24/11: refazvideo pdRDp3iULGk…
+- [ensine-uma-vez](project_ensine_uma_vez.md) — 24/11: Short Claude 3/3 lives3…
+- [contabilidade2027](project_contabilidade2027.md) — 26/11 área eventos /contabilid…
+- [qi-zero-chatgpt](project_qi_zero_chatgpt.md) — 26/11: v3 capa Codex grande +…
+- [seu-time-no-openbot](project_seu_time_no_openbot.md) — 24/11: V2 formato produto (D30…
+- [calculadora-da-reforma](project_calculadora_da_reforma.md) — 23/11: kit não oficial dos 3 m…
+- [presenca-na-ia](project_presenca_na_ia.md) — 24/11 tabela 7 IAs no #medir (…
+- [rtex compacta-400k](project_rtex_compacta_400k.md) — 22/11: rtex autocompact 400k →…
+- [empresa-no-chatgpt](project_empresa_no_chatgpt.md) — 22/11: refazvideo 1Nd3DFW7v9U…
+- [builder-ou-engineer](project_builder_ou_engineer.md) — 22/11: análise do genAI do iFo…
+
+- Projetos mais antigos (de 20/11/2026 para trás e infraestrutura): ver `MEMORY-projetos-antigos.md` nesta pasta (grep pelo termo).
+- [drama-ia-onde-publicar](project_drama_ia_onde_publicar.md) — 22/11: kit 26 portas p/ drama…
+- [Kit video-com-antigravity](project_video_com_antigravity.md) — vídeos A e B publicados 04/12 no lives3; portal aguardando o Nei
+- [pasta-vira-agente](project_pasta_vira_agente.md) — 11/12: kit mapa curto + contexto.md; guia/portal/INEMA.AGENTES; vídeo lives4 no bilhete 2
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'd=~/.claude/projects/-home-nmaldaner-projetos-wifi/memory; head -10 $d/MEMORY.md; cat $d/feedback_{capa_guia_codex,imagens_sem_amarelado,imagens_dados_graficos}.md; cat ~/.codex-2/skills/.system/imagegen/SKILL.md; grep -iE '"'V20|retratos?|foto|imagem' ~/projetos/inema-design/{DESIGN.md,memoria/correcoes.md}; ls -ld guia/assets" in /home/nmaldaner/projetos/monitor-de-obra
+ succeeded in 0ms:
+# Memory Index
+
+## Regras (feedback)
+- [Guia = explicativo + promocional](feedback_guia_dois_videos.md) — 16/12 D38: dois vídeos por guia, motor guia-videos/produzir.py, canal do público
+- [Push sem deploy: eu redisparo](feedback_push_sem_deploy_eu_resolvo.md) — 16/12: sem status Vercel no commit → commit vazio + push e conferir; não mandar o Nei ao Vercel
+- [Vídeo de vigia vira projeto](feedback_video_automatico_vira_projeto.md) — 15/12: vigia e refazvideo geram vídeo → projeto (novo ou existente) + Telegram do grupo + portal
+- [Uma revisão completa, depois conferência](feedback_revisao_uma_completa.md) — 12/12: só o apontado e o que mudou; autor testa como aluno antes
+- [Crítico da chamada só barra engano](feedback_critico_so_engano.md) — 12/12 D36 e 16/12 (apelo também, sem prazo): nota/estilo = sugestão; revisor com 4 perguntas do Nei
+- [Vídeos sem pessoas](feedback_elenco_pessoas_aprovado.md) — 07/12: sem imagem de pessoa por padrão; se precisar, muitas opções p/ o Nei escolher
+- [Projeto novo na pasta dele](feedback_projeto_novo_pasta_propria.md) — 03/12: não no wifi; wifi custa ~12 mil tokens a mais por sessão
+---
+name: feedback-capa-guia-codex
+description: Imagem em geral sai do Codex (image_gen), flux2-klein/inemaimg só se falhar; pedido do Nei por outro gerador vence (regra geral desde 12/11)
+metadata:
+  type: feedback
+---
+
+Desde 2026-09-21, a arte da capa/hero das paginas de **guia de projeto** e gerada pelo **Codex CLI (`image_gen`)**: a skill `projetos-landing-guia` chama `capa-inema/assets/gerar-capa.cjs` com `--gerador auto`, que usa o Codex e so cai no inemaimg/flux2-klein local se o Codex falhar. O **default da engine continua `flux`**, de proposito — ela tambem faz as capas de CURSO e o lote, e cada chamada ao Codex custa uma geracao na conta OpenAI.
+
+**Why:** o usuario pediu explicitamente ("quero q o land guia ... seja feito com o imagem-25 do codex e nao mais pelo local, so se o codex der erro"). E uma excecao ESCOPADA a regra global "imagem = flux2-klein por padrao" — nao vale pra imagem avulsa.
+
+**How to apply:** nao "corrigir" de volta pro flux. Se o Codex falhar, o script ja cai sozinho no flux e loga `[capa] arte: flux2-klein (fallback)`. Relacionado: [[project_wifi_role]].
+
+
+**Ampliado em 2026-09-24:** o usuário pediu "codex imagem 2.5 default e se não tiver créditos usa o inemaimg com o default (flux2-klein)" para os cursos v6. `formato-curso-v6/scripts/gerar-cena.py` usa `--gerador auto` por padrão; a capa do curso v6 usa `--raw-in` com a arte da trilha (a capa automática gerou mão de robô). Escopo: v6 e guias; imagem avulsa continua flux2-klein.
+
+**Suspenso em 2026-09-26 e REAUTORIZADO em 2026-09-28:** a regra global de API (26/09) suspendeu isto; em 28/09 o usuário decidiu "codex" para a pendência #10 — Codex image_gen (pela assinatura) volta a ser o padrão para capa/hero/banner de GUIA de projeto e cenas v6, com flux2-klein como fallback. Escopo: só isso; imagem avulsa continua flux2-klein e qualquer outra API segue exigindo autorização.
+
+12/11/2026: deixou de ser exceção. O Nei fixou como regra geral (global e Codex): imagem = Codex; se falhar, inemaimg; gerador pedido pelo nome vence o padrão. A skill imagens-agnes agora só dispara com "Agnes" pelo nome.
+Pedir o gerador pelo nome (Agnes, Magnific…) já vale como autorização da API para aquele pedido (Nei, 12/11/2026).
+---
+name: feedback_imagens_sem_amarelado
+description: "Imagens de vídeo (r7e, viral 16:9) com luz neutra — Nei reclamou do amarelado; âmbar da marca só no texto desenhado"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 5eeaf656-155f-495f-89a8-d25fac507308
+  modified: 2026-10-12T19:51:51.938Z
+---
+
+Imagem de vídeo (Codex image_gen) sai com luz NEUTRA: branco que parece branco, uma cor de destaque, foto com cara real, um assunto grande. Nunca "luz dourada", "cores quentes", "paleta âmbar" ou objeto dourado em toda cena. O âmbar INEMA fica só nos textos e peças desenhadas por cima.
+
+**Why:** em 12/10/2026 o Nei disse "as imagens têm saído amareladas". Medido no REA sem travas: amarelo (R+G)/2−B de 23 a 53 no r7e (foto neutra fica em 0 a 10). A causa era o ESTILO do r7e ("luz dourada quente") somado à tendência quente do gerador.
+
+**How to apply:** o reel7etapas (182439f) já tem ESTILO neutro, luz por etapa (o medo frio, o benefício com luz de dia), `cor <pasta>` e o portão (corrige acima de 18, reprova acima de 25; `cor_livre: true` para cena que precisa ser quente). No 16:9, rodar `refazvideo/ferramentas/cor_neutra.py corrigir media/*.png` depois de gerar (regra em PADRAO-VIRAL.md). Modelo viral combinado com o Nei: 1 assunto grande, cor limpa, luz que conta a história, contraste antes/depois, foto real; texto = ganho no quadro 0, 1ª frase com o fato, número com fonte, tensão antes da solução. Ver [[feedback_video_viral_perfil]], [[feedback_r7e_ganho_quadro0]].
+---
+name: feedback-imagens-dados-graficos
+description: "Vídeos/guias: usar sempre imagens, dados e gráficos quando o assunto tiver número ou comparação (pedido 19/10/2026)"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 27420317-0a38-4743-b069-8a23da15bc76
+  modified: 2026-10-19T03:11:27.056Z
+---
+
+Em vídeo (explicavideos, refazvideo, r7ex) e página: todo número/comparação vira peça visual (bignum, barra, escala, gráfico real), e cada trecho leva imagem — nada de só texto/label.
+
+**Why:** Nei, 19/10/2026: "usa sempre imagens dados graficos quando for necessario".
+**How to apply:** no visual v2, cada número da fala ganha `bignum`/`barra`/`escala`; no guia, gráfico/diagrama onde houver dado (carregar skill dataviz). Ver [[feedback-video-viral-perfil]].
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- **Imagem = publicidade de impacto, não retrô (V18, Nei 30/11/2026: "não sei por que você está criando imagens em um tom retrô, e não imagens impactantes como publicidade… vamos mexer nesta regra do kit que está ultrapassada").** Vale para toda cena gerada: hero, banner (a cena), miniatura de curso/trilha, perfis do guia, cena de curso.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - Linguagem de campanha publicitária de tecnologia: foto comercial nítida, **um herói grande e claro** por imagem (pessoa com expressão, objeto, aparelho ou tela) em close ou plano médio, num momento de ação; fundo simples que não compete.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - Proibido (o "retrô"): cena inteira lavada de âmbar/laranja/sépia, luz de abajur ou lâmpada incandescente, mesa de madeira à noite, bokeh quente genérico, imagem escura e apagada, granulado ou tom envelhecido, todas as imagens com a mesma cara.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - Em grade (vários cartões lado a lado): imagem **sem texto**; o nome fica no HTML. Banner com texto só no topo da página (hero) ou como banner avulso.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Emenda V19 (30/11/2026, Nei aprovou a solução do Fable):** o banho quente é proibido em **cena sem herói**; em **retrato de herói com recorte** (pessoa de frente, contraluz desenhando cabeça e ombros), a contraluz pode ser o dourado da marca. A raiz do "retrô" não é a cor: é objeto de época, ninguém de frente, sem recorte, imagem pequena e todas iguais (medido em 30/11).
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Uma imagem forte por dobra**; o resto é tipografia. Imagem só com papel: abrir a página, identificar um curso, marcar uma trilha. Nunca foto em todo cartão; abaixo de ~250 px de largura, ícone de um objeto só ou ícone de traço.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Mapa de cor por tema** (grades; a capa da página fica na paleta da marca): conversa e agentes = ciano `#22D3EE`; ferramentas e assistente pessoal = branco frio + acento amarelo; dados e negócio = verde `#10B981`; imagem e vídeo = magenta `#EC4899`; Claude = rosa-coral `#FB7185`; Codex e código = verde-água `#2DD4BF`; publicar e automação = azul elétrico `#2563EB`; ao vivo e venda = vermelho `#EF4444`; futuro = branco frio. Roxo fora. A cor sempre acompanha o nome escrito.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Teste no tamanho real:** toda imagem é aprovada no menor tamanho em que aparece (ex.: 72, 150, 173 px). Brilho/matiz por script é só aviso, não trava.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Capa de página com retrato:** o professor real (Nei) de frente, **sem moldura**, fundido no fundo por máscara em degradê (exceção à figura com raio e sombra da §1), título em HTML ao lado. Foto real; o Codex só troca fundo e luz, nunca o rosto.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Texto da arte (gancho, thumb): desenhado DENTRO da imagem pelo Codex, não sobreposto. (MEM/feedback_thumb_viral_codex; LESSONS 08/10)
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Conferir o texto que a IA escreveu na imagem antes de publicar ("entomo", "specifiication", "inemafds" já passaram). (SKILL landing :302-303)
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Fenômeno natural (tornado, ciclone): imagem realista + sobreposições finas, nunca SVG desenhado. (LESSONS 09/10)
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Robô na arte (capa, thumb, banner, cena de vídeo): estilo Tesla Optimus ou similar (humanoide industrial, liso, acabamento fosco/metálico) ou robô realista fotográfico. Nunca robô fofo/cartoon, com rosto de tela e olhinhos/emoji, estilo mascote ou brinquedo. (V12, Nei 17/10/2026) A cabeça sempre tem uma área de visão escura (visor preto, faixa ou linha preta na frente); cabeça toda branca, sem visão, é reprovada (V13, Nei 18/10/2026).
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Pessoa na arte (retrato em capa, thumb, guia, curso, carrossel): **foto realista de gente comum, natural**. Rosto grande no quadro, da cabeça ao peito, cabeça levemente inclinada; olhar na câmera e sorriso natural; pele com textura visível (poros, sardas, linhas de expressão), nunca lisa de plástico; luz suave no rosto, tom de pele natural; fundo neutro desfocado (parede cinza, planta, estante, janela); roupa lisa, sem estampa nem logo (preto, branco, bege, jeans). Numa série, variar tom de pele, cabelo e idade. (V20, Nei 13/12/2026) Referência: `~/projetos/wifi/figuras-humanas/` (estilo, nunca copiar o rosto de uma das fotos). **Limites:** a expressão segue a cena (quem perde não sorri); capa chocante de reel (D24) e banner sem pessoa continuam como estão; elenco de 35 a 55 anos e contraluz da V18/V19 continuam valendo.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Cena ilustrada **sem texto dentro da imagem** (tradução é só HTML). Sem emoji.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Abertura com foto (Codex image_gen, sem texto) que funde no fundo; seções `01 · Título`; "Nesta aula" numerada sem caixas; diagrama sem cartões; rolagem guiada com o título da seção preso junto do diagrama (só desktop).
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Página inicial: foto de abertura, números em serifa, aulas como lista editorial com foto e ✓ das feitas.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- **Capa do curso v7.2 (V15, 19/10/2026):** padrão = capa do Terminal (`do-chat-ao-agente-terminal-v72/assets/img/capa.jpg`): foto calma e escura, luz neutra, poucos objetos à direita, espaço vazio à esquerda; linha pequena em caixa alta cinza (`CURSO · DEGRAU N DE 4`), título em **serifa branca** em duas linhas, uma linha de apoio em sem serifa, `INEMA.CLUB` com o ponto amarelo. **Sem letra grande amarela/dourada, sem brilho, sem neon, sem ícones de redes.** Texto legível na tela do notebook só se for correto; na dúvida, tela desfocada. Codex image_gen com a capa do Terminal anexada como referência de estilo.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- **live** (padrão): letras brancas + uma palavra em dourado; ícones em traço dourado; a **cena** segue a regra de imagem de publicidade (V18, abaixo e em §1 "Arte gerada"), não mais o palco âmbar.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- **Selo do nome em azul (V11, 13/10/2026):** quando o banner cita o projeto ou produto, o nome vai em azul `#3B9EFF` (Sora ExtraBold, brilho leve) acima do título, à esquerda (`gerar-banner.sh --selo "Nome"` ou `selo-banner.py`). Se o nome já está no título da imagem, não leva selo. É a única exceção ao "sem azul" do live/grade. Primeiro uso: área inemaSEO (eventos b5d7201, portal 4badec3).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 13/12 — react de depoimento (depoviral, Emily; v3 msgs 3496/3498): manchete de 92px em 3 linhas, disputando com a legenda, e imagens geradas pelo Codex sobre o comentário. Nei: "manchete tá fraca, teria que ter letras maiores para impactar, achei este o maior problema"; "as imagens que você criou não ajudam, prefiro imagem dela". Em depoimento/react: manchete ocupa a largura da tela e a imagem é a da pessoa real, não ilustração.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 02/12 — mesmo vídeo (Escada 2028): corpo com fotos de gente executiva/escritório (dona de loja no quadro, mulher de blazer, autônomo sorrindo) e muitos recortes do mesmo banner. Nei: "a imagem repetida ou sem clareza fica muito mal, usar pessoas executivo ou assim não é algo que vende, tem sempre mostrar o medo ali, de perder a oportunidade, ou mostrar que você pode aprender fácil". Toda imagem = medo de perder OU aprender fácil; nada de executivo genérico; sem repetir; legível em 1 s.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 02/12 — explicavideo Escada 2028 (lives3, msg 2004): capa = banner-infográfico da escada (refeito pelo Codex copiando a referência do Nei: 5 degraus, placas FICARAM PARA TRÁS/PREPARADOS, multidão, 2028+2027) cortado, manchete de 2 linhas por cima e avatar mini. Nei: "estes banners estão muito poluídos, eu dei uma referência mas teria que trabalhar, quem sabe até uma imagem de tela cheia e um pip inicial". Referência = ideia, não molde; capa = 1 imagem forte em tela cheia + Nei em PiP; infográfico só no trecho dele e enxuto (mesma linha da D25, 17/11).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 17/11 — r7ex "Enxame de agentes pode quebrar sua empresa" (lives4): fala calma de notícia ("Você pensou em montar um enxame? A Anthropic mediu…"), capa de prédio devorado por robôs em meia tela, público de nicho. Nei: "a ideia da imagem dos enxames não ficou boa, deveria ocupar toda a tela e eu como PiP… a linguagem é muito calma, sem pressão… eu diria assim: esqueça os enxames, bem grande"; e "nenhum vídeo tem que sair calmo". Gancho de imagem (leigo em 1 s) + de narração (afirma com pressão, posição do Nei em 1ª pessoa); D25.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 17/11 — Imersão "Do Chat ao Agente" (r7ex lives3 + virais lives1/lives8, 16/11): capas de anúncio calmo (mão apertando botão, esteira de documentos com check verde, "COLOQUE A IA PARA TRABALHAR") e a do r7ex posta fora do `r7ex.py imagens`: "a imagem inicial chocante não está feita com o codex". Capa do quadro 0 = cena chocante do Codex (perda/quebra/depois), com prova; D24.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 22/10 — Reels 9:16 do r7exp com o avatar no meio da tela e o quadro 0 só com o diagrama pequeno (bancos, PHP): o quadro 0 tem que ter título + imagem de impacto, e o avatar fica no terço de baixo o reel inteiro, com os 2/3 de cima para imagens e animações (D17).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 20/10 — r7ex "Vamos sobreviver? Qual o caminho?": 5 cenários citados de passagem com uma imagem cada = "muito básico, não é com imagens que passamos conhecimento". Tema com opções → ensinar cada opção (o que é / como se vive / o que leva até lá) + o que fazer, com gráfico animado e personagem: r7exp (D13, proposta).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 18/10 — r7e com letra Anton + tarja sobre foto de banco de imagens e diagramas Pillow: "ficou padrão". O padrão viral é o do eventosextremospub (título dentro da arte, preto+amarelo, painéis, contador, karaokê); r7e passa a usar esse motor (D11).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 18/10 — r7e: capa com promessa ("SEU CONTEXTO NUM LUGAR SÓ", "SUA CHAVE ROUBADA NÃO VIRA PREJUÍZO") + imagem desfocada atrás do avatar não para o dedo; 5 reels sem visualização no TikTok/Instagram. No r7e o quadro 0 é gatilho (medo/novidade/provocação) com número e imagem nítida; nunca desarmar o medo na primeira frase (D9).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 08/10 — Gancho: texto dentro da imagem gerada, não sobreposto; abertura < 5s = uma imagem; a fala nomeia o sujeito.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:## Vídeo — imagem, câmera, transição
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 15/10 — Fotos repetidas reprovadas (Itaipu: mesma chuva 5×): uma imagem por momento e mapa real da região (satélite) em vez de foto genérica.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 09/10 — Zoom 1,4–1,9 cortando texto e troca de imagem com punch: reprovados. Dissolve, imagem inteira, zoom ≤ 1,25.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 09/10 — Tornado/ciclone em SVG de anéis ficou feio: imagem realista + sobreposições finas; troca de assunto = tela limpa + nome grande.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 28/09 — Cards de texto sem imagem nem prova real ("nem estagiária faria"). Pelo menos 1 em 3 visuais é prova real.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 02/12 — guia saia-do-chat, `escada.jpg` (9:16 do lote de Shorts reaproveitada no guia): cinco PLACAS grandes de néon com ícone + título + subtítulo por cima de uma escada com gente. Nei: "os al1... al5 ficam poluídos, não combinam com a imagem". Rótulo de degrau = linha fina de néon gravada no próprio degrau (sem placa, caixa, moldura nem ícone), 2–4 palavras; cada degrau com a sua cena; formato do lugar onde entra (guia = 16:9) e uma imagem por idioma. Script: `saia-do-chat/scripts/gera-escada.sh`.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 16/12 — guia fim-emprego: 5 fotos com rosto (3 de `#quem`, 2 das questões) no tom V18: contorno azul/ciano no rosto, holograma, cara fechada. Nei: "os modelos que você está usando no guia, deve atualizar eles, já mandei uma lista de pessoas". Foto com rosto no guia = V20 (`~/projetos/wifi/figuras-humanas/`); V18 só para cena sem rosto.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 09/12 — Carrossel Z: a segunda imagem do topo mostrava cartões abstratos e o Nei perguntou o que ela queria dizer. Troca por três slides do próprio kit (pergunta, pista e resposta), com legenda que leva ao exemplo completo. Quando a imagem serve para demonstrar uma saída, mostre a saída do projeto.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 19/10 — Capa da formação "Do chat ao agente" com título enorme dourado, escada neon e muitos objetos: "meio poluída… a letra grande amarela fica feio". Capa de curso v7.2 segue a do Terminal: foto calma, título em serifa branca (V15).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 16/11/2026 — vídeo "o fim do software de escritório" (explicavideos, Codex): Nei reprovou zoom que entra e sai rápido na mesma imagem (tela tremida), texto empilhado sobre a foto e telas pretas com caixinhas. Ver D22.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 30/11/2026 — Miniaturas das trilhas do inema.club (Aprender IA) feitas com a moldura do capa-inema (split INEMA.CLUB + título): "TA ERRADO o estilo… vc tirou isso do passado". Imagem nova de curso/trilha/guia = banner `live` dos guias (gerar-banner.sh, ex.: magi2/guia/assets/banner.jpg) ou o `grade` — **V19: vale só para o banner de capa; em grade, imagem sem texto**; capa-inema só para a capa oficial do catálogo. Topo de página INEMA = INEMA.CLUB azul-céu - PRO + menu + PT EN ES.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 30/11/2026 — Aprender IA/Trilha v3 (foto em todo cartão, 4 linguagens de imagem, página com 25 telas no celular): "não gostei"; Fable nota 4. Regra V19 em DESIGN.md §1 (uma imagem por dobra, série, cor por tema, retrato sem moldura, amarelo só em botão).
+drwxrwxr-x 2 nmaldaner nmaldaner 4096 Dec 16 20:38 guia/assets
+
+codex
+Li CLAUDE.md, MEMORY.md, feedback_capa_guia_codex, feedback_imagens_sem_amarelado, feedback_imagens_dados_graficos e a regra V20 do kit INEMA.
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cp /home/nmaldaner/.codex-2/generated_images/01a28138-c62c-7662-9c34-a02933f2a098/exec-64908d7a-eda1-437e-92c7-131ced6eee0a.png guia/assets/quem-tecnico.png && file guia/assets/quem-tecnico.png' in /home/nmaldaner/projetos/monitor-de-obra
+ succeeded in 0ms:
+guia/assets/quem-tecnico.png: PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+codex
+OK
+hook: Stop
+hook: Stop Completed
+tokens used
+37,217
+OK

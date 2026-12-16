@@ -1,0 +1,18 @@
+{
+  "_nota": "Config da cena sintética (monitor/sintetico.py). Coordenadas em pixels do vídeo 960x540.",
+  "rotulo": "SIMULACAO: cena sintetica rotulada",
+  "area_min": 300,
+  "aprendizado": 300,
+  "taxa_aprendizado": 0.0005,
+  "ignorar_primeiros": 5,
+  "raio": 70,
+  "areas_proibidas": [
+    {"nome": "sob a grua", "poligono": [[700, 330], [860, 330], [860, 430], [700, 430]], "n_quadros": 8}
+  ],
+  "parado": [
+    {"nome": "passagem", "poligono": [[500, 250], [640, 250], [640, 340], [500, 340]], "n_quadros": 45, "tolerancia": 6}
+  ],
+  "linhas": [
+    {"nome": "portao", "a": [480, 540], "b": [480, 0]}
+  ]
+}

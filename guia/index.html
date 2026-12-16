@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de obra — uma câmera fixa que avisa o que importa no canteiro</title>
+<meta name="description" content="Você não consegue olhar o canteiro o dia todo. Uma câmera fixa e este kit grátis avisam área proibida, portão, material largado e o avanço da obra.">
+<meta property="og:title" content="Monitor de obra: a câmera avisa, você decide">
+<meta property="og:description" content="Área proibida, portão, material largado e foto diária, sem modelo de IA. Grátis no inema.club.">
+<meta property="og:image" content="https://inematds.github.io/monitor-de-obra/guia/assets/banner.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/monitor-de-obra/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/monitor-de-obra/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/monitor-de-obra/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* cenas do monitor de obra */
+.cz,.pt,.pa,.fd{position:relative;height:150px;background:#3a3f45;border-radius:10px;overflow:hidden}
+.cz-area{position:absolute;left:60%;top:22%;width:34%;height:56%;border:2px solid #ef4444;color:#fca5a5;font:600 .7rem Sora,sans-serif;padding:4px}
+.cz-p,.pt-p{position:absolute;top:55%;width:14px;height:26px;border-radius:3px;background:#FACC15;opacity:0;transition:opacity .3s}
+.cz-p.cur{opacity:1}.cz-p.on:not(.cur){opacity:.18}
+.cz-cont span,.pt-n b{opacity:.25;transition:opacity .3s}.cz-cont span.on{opacity:1}
+.cz-cont{font:600 .8rem Sora,sans-serif;color:var(--mut);margin-top:8px}
+.cz-al{margin-top:8px;font:800 .85rem Sora,sans-serif;color:#FACC15;opacity:0;transition:opacity .3s}.cz-al.on,.cz-cont.on{opacity:1}
+.pt-linha{position:absolute;left:50%;top:0;bottom:0;border-left:3px dashed #FACC15}
+.pt-l,.pt-r{position:absolute;top:6px;font:600 .7rem Sora,sans-serif;color:#cbd5e1}.pt-l{left:10px}.pt-r{right:10px}
+.pt-p{transition:left .6s,opacity .3s;left:20%}.pt-p.a{top:15%}.pt-p.b{top:40%}.pt-p.c{top:65%}.pt-p.d{top:40%;left:75%;background:#38bdf8}
+.pt-p.on{opacity:1}.pt-p.a.on,.pt-p.b.on,.pt-p.c.on{left:75%}.pt-p.d.on{left:20%}
+.pt-n{display:flex;gap:18px;font:600 .85rem Sora,sans-serif;margin-top:8px}.pt-n b{display:none;color:#FACC15}.pt-n b.cur,.pt-n b.on:last-child{display:inline;opacity:1}
+.pa-zona{position:absolute;left:15%;right:15%;top:30%;bottom:30%;border:2px dashed #f59e0b;color:#fcd34d;font:600 .7rem Sora,sans-serif;padding:4px}
+.pa-cx{position:absolute;left:44%;top:42%;width:40px;height:26px;background:#c2410c;opacity:0;transition:opacity .3s}.pa-cx.on{opacity:1}
+.pa-barra{display:flex;gap:4px;margin-top:8px}.pa-barra i{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .3s}.pa-barra i.on{background:#FACC15}
+.fd{display:flex;align-items:center;justify-content:center}.fd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:70%;height:80%}
+.fd-g i{background:#4b5563;border-radius:4px;transition:background .3s}.fd-g i.on{background:#FACC15}
+@media (prefers-reduced-motion:reduce){.cz-p,.pt-p,.pa-cx,.fd-g i,.cz-al{transition:none}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🏗️ Monitor de obra</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Seções"><a href="#jeitos">4 regras</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#prova">Medido</a></nav>
+  <span class="lang" aria-label="Idioma"><a class="on" aria-current="true" href="./">PT</a><a href="en/">EN</a><a href="es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Monitor de obra</span> <span class="esp">uma câmera fixa, quatro regras, um relatório</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Você não vê a obra toda.</span> <span class="l">A câmera fica olhando.</span> <span class="l">O relatório mostra o aviso.</span></span>
+</h1>
+<p class="lead">Ninguém consegue vigiar o canteiro o dia inteiro. O Monitor de obra usa uma câmera parada e regras simples para avisar quem entrou em área proibida, o que ficou largado na passagem, quantos passaram pelo portão e onde a obra mudou de um dia para o outro.</p>
+</div>
+<figure class="f2"><img alt="Banner do Monitor de obra: área proibida, entrada e saída, parado na passagem, foto diária e relatório" height="788" src="assets/banner.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar o pedido e começar</a>
+<a class="btn ghost" href="#jeitos">Ver as 4 regras</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Grátis e aberto. Sem modelo de IA, sem mensalidade.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Precisa de uma câmera fixa e de um computador.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Na cena de teste, acertou os 6 avisos esperados.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Canteiro de obra visto do alto por uma câmera de segurança" height="733" src="assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">Em uma frase</p>
+<p class="frase"><strong>Você quer saber o que aconteceu no canteiro sem assistir horas de gravação.</strong> Este kit gratuito liga uma câmera fixa a quatro regras:</p>
+<ul class="tres-j">
+<li>área proibida: alguém ou algo entrou onde não pode e ficou lá;</li>
+<li>portão: quantos entraram e quantos saíram;</li>
+<li>parado na passagem: material largado ou alguém parado tempo demais;</li>
+<li>foto diária: em que parte da imagem a obra mudou desde ontem.</li>
+</ul>
+<p class="mut">Tudo roda no seu computador e sai num relatório com hora e foto de cada aviso. Capacete e outros EPIs ainda não: isso precisa de um modelo treinado, e é o próximo passo.</p>
+<h2 style="margin-top:44px">Como a câmera "vê" sem inteligência artificial</h2>
+<p class="sub">A câmera fica parada. O programa aprende como o canteiro é quando nada se mexe (o "fundo") e marca tudo o que é diferente disso. Cada mancha que se mexe ganha um número e é seguida de quadro em quadro. As regras olham só onde está cada número: dentro da área, de que lado do portão, parado ou andando.</p>
+<p class="analogia"><b>Como no dia a dia:</b> o vigia que conhece o pátio de cor. Ele não precisa saber quem é cada pessoa para notar que alguém pisou na área cercada ou que um palete ficou no meio da passagem.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quem</p>
+<h2>É para você se…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Mestre de obras no canteiro" class="quem-img" height="507" loading="lazy" src="assets/quem-mestre.jpg" width="760"/>
+<h3>Você toca a obra no dia a dia</h3>
+<p>Mestre de obras ou encarregado: você não consegue estar na vala, no portão e na laje ao mesmo tempo. Quer saber no fim do dia o que passou do limite.</p>
+<p class="usa">Usa: área proibida e parado na passagem</p></article>
+<article class="pub"><img alt="Dona de construtora no escritório da obra" class="quem-img" height="507" loading="lazy" src="assets/quem-dono.jpg" width="760"/>
+<h3>Você é dono ou engenheiro da obra</h3>
+<p>Quer acompanhar quem entra e sai e ver o avanço sem ir ao canteiro todo dia, com um registro que dá para mostrar.</p>
+<p class="usa">Usa: portão, foto diária e relatório</p></article>
+<article class="pub"><img alt="Técnico instalando câmera num poste de obra" class="quem-img" height="507" loading="lazy" src="assets/quem-tecnico.jpg" width="760"/>
+<h3>Você instala câmera ou cuida do sistema</h3>
+<p>Já põe câmera em obra e quer oferecer avisos simples, que você mesmo ajusta, sem pagar um serviço por câmera.</p>
+<p class="usa">Usa: o kit inteiro e o roteiro do próximo passo (capacete)</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="As regras do Monitor de obra em seis cartões" height="788" loading="lazy" src="assets/banner-grade.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Como funciona</p>
+<h2>Do vídeo ao aviso, em 4 passos</h2>
+<p class="sub">Você faz os passos 1 e 2 uma vez. Depois é só rodar.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Você fixa a câmera</h3></header>
+<div class="quem"><span class="tag">Você</span><p>Põe a câmera num ponto alto e firme, olhando o portão, a vala ou a área da grua, e grava um trecho do dia.</p></div>
+<p class="porque"><span>Por quê</span> O programa compara cada quadro com o fundo. Se a câmera mexe, tudo parece movimento.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>Você marca as áreas na imagem</h3></header>
+<div class="quem"><span class="tag">Você</span><p>Diz onde fica a área proibida, a linha do portão e a passagem que precisa ficar livre. A IA ajuda a escrever esses pontos.</p></div>
+<p class="porque"><span>Por quê</span> Cada obra é de um jeito. Quem sabe onde é perigoso é você.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>O programa segue o que se mexe</h3></header>
+<div class="quem"><span class="tag prog">O programa</span><p>Separa o que mudou do fundo, dá um número a cada mancha e aplica as regras. Só avisa depois de vários quadros seguidos, e cada número uma vez só.</p></div>
+<p class="porque"><span>Por quê</span> Um quadro ruim (sombra, reflexo) não vira alarme, e a mesma pessoa não vira dez avisos.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Você lê o relatório</h3></header>
+<div class="quem"><span class="tag prog">O programa</span><p>Grava a lista de avisos com a hora e uma foto do momento, e um vídeo com as marcas desenhadas.</p></div>
+<div class="quem"><span class="tag">Você</span><p>Confere as fotos e decide o que fazer. Falso alarme? Ajusta a área ou o tempo e roda de novo.</p></div>
+<p class="porque"><span>Por quê</span> O aviso é um apoio. Quem decide e cobra a segurança é a equipe.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">As 4 regras</p>
+<h2>O que o kit já avisa hoje</h2>
+<p class="sub">As animações abaixo mostram a regra funcionando numa cena de teste simulada, feita para ter resposta conhecida. Não é gravação de obra real.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="6"><div class="ctl"><span>Área sob a grua</span><button data-btn="" type="button">Pausar</button></div>
+<div class="cz"><div class="cz-area">área proibida</div><i class="cz-p" data-at="1" style="left:8%"></i><i class="cz-p" data-at="2" style="left:30%"></i><i class="cz-p" data-at="3" style="left:52%"></i><i class="cz-p" data-at="4" style="left:66%"></i><i class="cz-p" data-at="5" style="left:74%"></i></div>
+<p class="cz-cont"><span data-at="3">dentro: 1 quadro</span> <span data-at="4">… 4</span> <span data-at="5">… 8 seguidos</span></p>
+<p class="cz-al" data-at="6">AVISO: #4 na área sob a grua</p>
+</div>
+<div class="jl-txt">
+<p class="num">Regra 1</p>
+<h3>Área proibida</h3>
+<p class="bom">Avisa quando algo entra e fica numa área que você marcou.</p>
+<p>Você desenha a área: a vala, o raio da grua, o perímetro da máquina. O aviso só sai depois de alguns quadros seguidos lá dentro (8, por padrão), e cada número é avisado uma vez.</p>
+<p class="analogia"><b>Como no dia a dia:</b> a fita zebrada, só que ela anota quem passou por baixo.</p>
+<ul class="chips"><li>área do seu jeito</li><li>N quadros seguidos</li><li>uma vez por objeto</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Portão</span><button data-btn="" type="button">Pausar</button></div>
+<div class="pt"><div class="pt-linha"></div><span class="pt-l">fora</span><span class="pt-r">dentro</span><i class="pt-p a" data-at="1"></i><i class="pt-p b" data-at="2"></i><i class="pt-p c" data-at="3"></i><i class="pt-p d" data-at="4"></i></div>
+<p class="pt-n"><span>Entradas <b data-at="1">1</b><b data-at="2">2</b><b data-at="3">3</b></span><span>Saídas <b data-at="4">1</b></span></p>
+<p class="cz-al" data-at="5">3 entradas · 1 saída</p>
+</div>
+<div class="jl-txt">
+<p class="num">Regra 2</p>
+<h3>Entrada e saída</h3>
+<p class="bom">Conta quem atravessa o portão, e em que sentido.</p>
+<p>Você traça uma linha no portão. Cada número que cruza para dentro conta uma entrada; para fora, uma saída. Quem fica indo e voltando na linha não vira contagem dobrada.</p>
+<p class="analogia"><b>Como no dia a dia:</b> a catraca, mas sem catraca: só uma linha desenhada na imagem.</p>
+<ul class="chips"><li>linha virtual</li><li>sentido certo</li><li>sem contar duas vezes</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Passagem</span><button data-btn="" type="button">Pausar</button></div>
+<div class="pa"><div class="pa-zona">passagem livre</div><i class="pa-cx" data-at="1"></i></div>
+<div class="pa-barra"><i data-at="2"></i><i data-at="3"></i><i data-at="4"></i></div>
+<p class="cz-al" data-at="5">AVISO: #3 parado na passagem</p>
+</div>
+<div class="jl-txt">
+<p class="num">Regra 3</p>
+<h3>Parado na passagem</h3>
+<p class="bom">Avisa o que ficou imóvel tempo demais onde deveria estar livre.</p>
+<p>Um palete largado na rota de fuga, um carrinho no meio da rampa, alguém parado muito tempo no mesmo ponto. Você escolhe a área e quanto tempo conta como "parado".</p>
+<p class="analogia"><b>Como no dia a dia:</b> o carro parado na vaga de bombeiro. Passar não é problema; ficar é.</p>
+<ul class="chips"><li>tempo mínimo</li><li>tolerância de movimento</li><li>foto do momento</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Ontem × hoje</span><button data-btn="" type="button">Pausar</button></div>
+<div class="fd"><div class="fd-g"><i></i><i></i><i></i><i></i><i data-at="1"></i><i data-at="2"></i><i></i><i></i><i></i></div></div>
+<p class="cz-al" data-at="3">mudou: 2 de 9 regiões</p>
+<p class="cz-cont" data-at="4">o relatório mostra onde, não o quê</p>
+</div>
+<div class="jl-txt">
+<p class="num">Regra 4</p>
+<h3>Foto diária</h3>
+<p class="bom">Mostra em que parte da imagem a obra mudou desde ontem.</p>
+<p>A mesma câmera tira uma foto por dia, no mesmo horário. O kit compara as duas e marca as regiões que mudaram. Ele diz onde mudou; o que foi feito, você confere olhando.</p>
+<p class="analogia"><b>Como no dia a dia:</b> o jogo dos sete erros entre duas fotos, feito pelo computador.</p>
+<ul class="chips"><li>mesmo enquadramento</li><li>mapa de mudança</li><li>por região</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Área proibida</th><th>Entrada e saída</th><th>Parado</th><th>Foto diária</th></tr></thead>
+<tbody>
+<tr><th>O que você marca</th><td>a área</td><td>a linha do portão</td><td>a área e o tempo</td><td>nada: só a câmera fixa</td></tr>
+<tr><th>Quando avisa</th><td>dentro por N quadros seguidos</td><td>ao cruzar a linha</td><td>imóvel pelo tempo escolhido</td><td>uma vez por dia</td></tr>
+<tr><th>O que sai</th><td>aviso + foto</td><td>contagem</td><td>aviso + foto</td><td>mapa de mudança</td></tr>
+<tr><th>Na cena de teste</th><td>1 de 1</td><td>3 entradas e 1 saída de 3 e 1</td><td>1 de 1</td><td>testado com imagem montada</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Questões importantes</p>
+<h2>Três perguntas antes de ligar na obra</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Ele vê quem está sem capacete?</h3>
+<p class="sub">Ainda não. Para saber se uma cabeça tem capacete, o programa precisa de um modelo treinado com milhares de fotos de EPI. O kit não traz nenhum.</p>
+<div class="duas">
+<div class="bloco">
+<h3>O que o kit sabe</h3>
+<ul class="lista sim">
+<li><div><strong>Que algo se mexe e onde está</strong><span>pessoa, carrinho ou caminhão viram uma mancha com número.</span></div></li>
+<li><div><strong>As regras de lugar</strong><span>área, portão, parado, foto diária.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O que precisa de modelo (próximo passo)</h3>
+<ul class="lista">
+<li><div><strong>Capacete, colete, óculos</strong><span>o kit traz o encaixe e o roteiro de treino, não o modelo.</span></div></li>
+<li><div><strong>Separar pessoa de máquina</strong><span>para avisar "pessoa perto da retroescavadeira".</span></div></li>
+<li><div><strong>Fogo e fumaça</strong><span>só cor dá alarme falso com sol e solda.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como no dia a dia:</b> o sensor de presença acende a luz quando alguém passa, mas não diz se a pessoa está de uniforme. Para isso é preciso outro aparelho.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>Posso filmar os trabalhadores?</h3>
+<p class="sub">Imagem de pessoa é dado pessoal pela LGPD (a lei de proteção de dados). Dá para usar com finalidade de segurança, desde que todo mundo saiba e você guarde só o necessário.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Faça</h3>
+<ul class="lista sim">
+<li><div><strong>Avise por escrito e com placa</strong><span>diga que há câmera e para quê.</span></div></li>
+<li><div><strong>Guarde pouco</strong><span>o kit grava só a foto do momento do aviso.</span></div></li>
+<li><div><strong>Apague no prazo</strong><span>defina um prazo, por exemplo 30 dias.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O kit não faz</h3>
+<ul class="lista">
+<li><div><strong>Reconhecimento de rosto</strong><span>os números são temporários; ninguém é identificado.</span></div></li>
+<li><div><strong>Envio para a internet</strong><span>tudo fica no seu computador.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como no dia a dia:</b> a placa "sorria, você está sendo filmado" na portaria do prédio.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>Substitui o técnico de segurança?</h3>
+<p class="sub">Não. O kit é um olho a mais. O técnico de segurança do trabalho, o EPI, o treinamento e as normas continuam obrigatórios, em especial a NR-18 (segurança na construção) e a NR-6 (EPI).</p>
+<div class="duas">
+<div class="bloco">
+<h3>Onde ele ajuda</h3>
+<p>Mostra o que aconteceu quando ninguém estava olhando e dá foto e hora para a conversa da segurança.</p>
+</div>
+<div class="bloco">
+<h3>Onde ele erra</h3>
+<p>Sombra, chuva, câmera tremendo e muita gente junta atrapalham. Teste com vídeo da sua obra antes de confiar.</p>
+</div>
+</div>
+<p class="analogia"><b>Como no dia a dia:</b> o retrovisor ajuda a dirigir, mas não dirige por você.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de instalar</p>
+<h2>O que você precisa ter, e o que o kit não promete</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Você precisa de</h3>
+<ul class="lista sim">
+<li><div><strong>Uma câmera fixa e um vídeo dela.</strong><span>Pode ser a câmera de segurança que já existe, desde que dê para tirar o arquivo de vídeo.</span></div></li>
+<li><div><strong>Um computador com Python 3.</strong><span>Python é a linguagem em que o kit foi escrito. Testado em Linux, com Python 3.12, em 16/12/2026.</span></div></li>
+<li><div><strong>O Claude Code ou o Codex, para o jeito mais fácil.</strong><span>São IAs que instalam e rodam programas no seu computador, sempre pedindo licença. O kit é grátis e não usa serviço pago.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O kit não promete</h3>
+<ul class="lista">
+<li><div><strong>Detectar capacete ou EPI.</strong><span>É o próximo passo e precisa de modelo.</span></div></li>
+<li><div><strong>Saber o que é cada coisa.</strong><span>Ele vê manchas que se mexem, não "pessoa" ou "caminhão".</span></div></li>
+<li><div><strong>Os mesmos números na sua obra.</strong><span>O acerto da cena de teste não vale para qualquer câmera. Ajuste e confira.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">Na prática</p>
+<h2>Para começar, cole este pedido na sua IA</h2>
+<ol class="tres">
+<li><p>Abra o Claude Code ou o Codex numa pasta sua.</p></li>
+<li><p>Cole o pedido. A IA instala o kit, roda os testes e mostra a demonstração.</p></li>
+<li><p>Mande um vídeo da sua câmera e diga onde ficam a área proibida e o portão. Leia o relatório.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>O texto é para a IA. Você não precisa entender, só copiar.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
+</div>
+<pre id="pedidoTxt">Leia o repositório https://github.com/inematds/monitor-de-obra (README, OPCOES.md e a pasta monitor). Me explique em linguagem simples o que ele avisa e o que ele não avisa (capacete não). Não instale nada antes do meu sim. Com o meu sim: baixe o kit numa pasta minha, crie o ambiente, rode os testes e a demonstração, e me mostre o relatório e o vídeo anotado. Depois, quando eu mandar um vídeo da minha câmera, tire um quadro dele, me ajude a marcar a área proibida, a linha do portão e a passagem, rode o kit e me explique cada aviso com a foto. Se der falso alarme, ajuste a configuração comigo.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Quer só entender, sem instalar?</h3><p class="mut">Veja as 4 regras acima e o vídeo. O <a href="https://github.com/inematds/monitor-de-obra/blob/main/OPCOES.md" target="_blank" rel="noopener">mapa de opções</a> lista outras 11 ideias para a obra e o que cada uma exige.</p></div>
+<div class="bloco"><h3>Onde baixar?</h3><p class="mut">Não há instalador: a sua IA baixa e instala. O repositório é <a href="https://github.com/inematds/monitor-de-obra" target="_blank" rel="noopener">github.com/inematds/monitor-de-obra</a>.</p></div>
+<div class="bloco"><h3>É técnico?</h3><p class="mut">Os comandos e os arquivos estão no <a href="https://github.com/inematds/monitor-de-obra/blob/main/README.md" target="_blank" rel="noopener">README</a>. Para montar do zero, veja o <a href="https://github.com/inematds/monitor-de-obra/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo monitor-de-obra -->
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>Conferido nos testes do kit</h2>
+<div class="numeros">
+<div class="numero"><b>8 de 8</b><span>testes automáticos passando em 16/12/2026: área só depois de N quadros, quadro solto não dispara, vai e volta no portão, parado e andando, foto diária e a cena inteira.</span></div>
+<div class="numero"><b>6 de 6</b><span>avisos esperados na cena de teste simulada: 3 entradas, 1 saída, 1 área proibida, 1 parado. Cena feita para ter resposta conhecida, não é vídeo de obra.</span></div>
+<div class="numero"><b>0</b><span>modelos de IA usados. Só OpenCV, uma biblioteca aberta de imagem.</span></div>
+<div class="numero"><b>15</b><span>ideias de monitoramento no mapa de opções, cada uma com o que precisa e a dificuldade.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Fonte: pasta tests e exemplos/ocorrencias-demo.json do kit. Normas citadas: NR-18 e NR-6 do Ministério do Trabalho; LGPD, Lei 13.709/2018.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Perguntas</p>
+<h2>Perguntas antes de começar</h2>
+<div class="faq">
+<details><summary>Preciso programar?</summary><p>Não. Cole o pedido na sua IA e responda o que ela perguntar. Ela instala, roda e ajusta.</p></details>
+<details><summary>Custa alguma coisa?</summary><p>O kit é grátis e aberto e não usa serviço pago. A IA que você usar para rodar trabalha pela sua assinatura dela.</p></details>
+<details><summary>Funciona com a câmera que eu já tenho?</summary><p>Se ela fica parada e você consegue tirar um arquivo de vídeo, sim. Câmera que gira sozinha não serve.</p></details>
+<details><summary>Avisa em tempo real?</summary><p>Hoje ele lê um vídeo gravado e entrega o relatório. Dá para rodar todo dia num horário fixo. Aviso no celular na hora é uma extensão a construir.</p></details>
+<details><summary>E o capacete?</summary><p>É o próximo passo. O kit traz o encaixe para um modelo e o roteiro de como treinar, mas nenhum modelo. Sem ele, o kit não sabe se alguém está de capacete.</p></details>
+<details><summary>Os vídeos ficam guardados em algum lugar?</summary><p>Só no seu computador. O kit grava a foto do momento de cada aviso; apague no prazo que você combinar com a equipe.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>O que você queria saber da sua obra quando não está lá?</h2>
+<p>O guia e o kit Monitor de obra são grátis no inema.club, direto na internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar o pedido</a></div>
+<p class="tresv"><a href="https://github.com/inematds/monitor-de-obra/blob/main/OPCOES.md" target="_blank" rel="noopener">Mapa de opções</a><a href="https://github.com/inematds/monitor-de-obra/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir do zero (playbook)</a><a href="https://github.com/inematds/monitor-de-obra" target="_blank" rel="noopener">O kit no GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Rodapé">
+    <span>Monitor de obra · kit do INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/monitor-de-obra" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema escuro", "copiado": "Copiado", "avisoCopiado": "Pedido copiado.", "selecione": "Selecione o texto e copie", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='monitor-de-obra-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
